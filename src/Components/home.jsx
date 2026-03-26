@@ -1,25 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import moment from "moment-timezone";
-import { Plus, Filter, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import Sidebar from "./Sidebar";
 import "./home.css";
-import { Users, PlusCircle, Activity } from "lucide-react";
+import { Users, PlusCircle } from "lucide-react";
 
 const Home = () => {
-  const [suppliersData, setSuppliersData] = useState([]);
-  const [filters, setFilters] = useState({
-    product: "All Productions",
-    classification: "All classifications",
-    location: "All Locations",
-  });
-
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isFormVisible, setIsFormVisible] = useState(false);
-  const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // Dummy suppliers data
-  const dummySuppliers = [
+  const [suppliersData, setSuppliersData] = useState([
     {
       id: 1,
       timestamp: "2024-03-15T08:30:00.000Z",
@@ -95,25 +82,18 @@ const Home = () => {
       contactEmail: "roberto@cablemaster.com",
       website: "https://cablemaster.com.ph"
     }
-  ];
+  ]);
+  
+  const [filters, setFilters] = useState({
+    product: "All Productions",
+    classification: "All classifications",
+    location: "All Locations",
+  });
 
-  // Fetch suppliers from the backend
-  useEffect(() => {
-    fetchSuppliers();
-  }, []);
-
-  const fetchSuppliers = async () => {
-    try {
-      const response = await fetch("https://back-1-85hu.onrender.com/api/suppliers");
-      const data = await response.json();
-      // Combine dummy data with real data
-      setSuppliersData([...dummySuppliers, ...data]);
-    } catch (error) {
-      console.error("Error fetching suppliers:", error);
-      // If API fails, just show dummy data
-      setSuppliersData(dummySuppliers);
-    }
-  };
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isFormVisible, setIsFormVisible] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const handleCreateClick = () => setIsFormVisible(true);
   const handleFormClose = () => setIsFormVisible(false);
@@ -125,7 +105,7 @@ const Home = () => {
     }));
   };
 
-  const handleFormSubmit = async (event) => {
+  const handleFormSubmit = (event) => {
     event.preventDefault();
     const formData = new FormData(event.target);
     let website = formData.get("website") || "N/A";
@@ -149,23 +129,9 @@ const Home = () => {
       website: website,
     };
 
-    try {
-      const response = await fetch("https://back-1-85hu.onrender.com/api/suppliers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newSupplier),
-      });
-      const data = await response.json();
-      setSuppliersData([newSupplier, ...suppliersData]);
-      setIsFormVisible(false);
-      event.target.reset();
-    } catch (error) {
-      console.error("Error adding supplier:", error);
-      // If API fails, still add to local state
-      setSuppliersData([newSupplier, ...suppliersData]);
-      setIsFormVisible(false);
-      event.target.reset();
-    }
+    setSuppliersData([newSupplier, ...suppliersData]);
+    setIsFormVisible(false);
+    event.target.reset();
   };
 
   const filteredData = suppliersData.filter((supplier) => {
@@ -193,7 +159,7 @@ const Home = () => {
   };
 
   const truncateText = (text, maxLength = 50) => {
-    return text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
+    return text && text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
   };
 
   // Unique categories, classifications, and locations for filters
@@ -369,22 +335,21 @@ const Home = () => {
 
   const classifications = [
     "All classifications",
-    ...new Set(suppliersData.map((s) => s.classification)),
+    "Import",
+    "Local"
   ];
+  
   const locations = [
     "All Locations",
-    ...new Set([
-      "Luzon",
-      "Visayas",
-      "Mindanao",
-      "China",
-      "Taiwan",
-      "India",
-      "U.S",
-      "Hongkong",
-      "South Korea",
-      ...suppliersData.map((s) => s.location),
-    ]),
+    "Luzon",
+    "Visayas",
+    "Mindanao",
+    "China",
+    "Taiwan",
+    "India",
+    "U.S",
+    "Hongkong",
+    "South Korea"
   ];
 
   return (
@@ -410,7 +375,7 @@ const Home = () => {
               <PlusCircle className="w-8 h-8" />
             </div>
             <div className="stat-content">
-              <h3>NEW SUPPLIERS</h3>
+              <h3>NEW SUPPLIERS (30 DAYS)</h3>
               <p>
                 {
                   suppliersData.filter((supplier) =>
@@ -423,103 +388,103 @@ const Home = () => {
         </div>
 
         <div className="main-content">
-        <div className="content-header">
-  <div className="search-filters">
-    {/* Search Box */}
-    <div className="search-box">
-      <Search className="search-icon" />
-      <input
-        type="text"
-        placeholder="Search suppliers..."
-        className="search-input"
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
-    </div>
+          <div className="content-header">
+            <div className="search-filters">
+              {/* Search Box */}
+              <div className="search-box">
+                <Search className="search-icon" />
+                <input
+                  type="text"
+                  placeholder="Search suppliers..."
+                  className="search-input"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
 
-    {/* Filters and Add Supplier Button */}
-    <div className="filters-group">
-      <select
-        className="filter-select"
-        value={filters.product}
-        onChange={(e) => handleFilterChange("product", e.target.value)}
-      >
-        {categories.map((category, index) => (
-          <option key={index} value={category}>
-            {truncateText(category)}
-          </option>
-        ))}
-      </select>
+              {/* Filters and Add Supplier Button */}
+              <div className="filters-group">
+                <select
+                  className="filter-select"
+                  value={filters.product}
+                  onChange={(e) => handleFilterChange("product", e.target.value)}
+                >
+                  {categories.map((category, index) => (
+                    <option key={index} value={category}>
+                      {truncateText(category)}
+                    </option>
+                  ))}
+                </select>
 
-      <select
-        className="filter-select"
-        value={filters.classification}
-        onChange={(e) => handleFilterChange("classification", e.target.value)}
-      >
-        {classifications.map((classification, index) => (
-          <option key={index} value={classification}>
-            {classification}
-          </option>
-        ))}
-      </select>
+                <select
+                  className="filter-select"
+                  value={filters.classification}
+                  onChange={(e) => handleFilterChange("classification", e.target.value)}
+                >
+                  {classifications.map((classification, index) => (
+                    <option key={index} value={classification}>
+                      {classification}
+                    </option>
+                  ))}
+                </select>
 
-      <select
-        className="filter-select"
-        value={filters.location}
-        onChange={(e) => handleFilterChange("location", e.target.value)}
-      >
-        {locations.map((location, index) => (
-          <option key={index} value={location}>
-            {location}
-          </option>
-        ))}
-      </select>
+                <select
+                  className="filter-select"
+                  value={filters.location}
+                  onChange={(e) => handleFilterChange("location", e.target.value)}
+                >
+                  {locations.map((location, index) => (
+                    <option key={index} value={location}>
+                      {location}
+                    </option>
+                  ))}
+                </select>
 
-      {/* Add Supplier Button */}
-      <button className="create-button" onClick={handleCreateClick}>
-        <Plus className="w-5 h-5" />
-        <span>Add Supplier</span>
-      </button>
-    </div>
+                {/* Add Supplier Button */}
+                <button className="create-button" onClick={handleCreateClick}>
+                  <Plus className="w-5 h-5" />
+                  <span>Add Supplier</span>
+                </button>
+              </div>
 
-    {/* Pagination Controls */}
-    <div className="pagination-controls">
-      <select
-        className="filter-select2"
-        value={rowsPerPage}
-        onChange={(e) => {
-          setRowsPerPage(Number(e.target.value));
-          setCurrentPage(1); // Reset to the first page when rows per page changes
-        }}
-      >
-        <option value={5}>Show 5</option>
-        <option value={10}>Show 10</option>
-        <option value={20}>Show 20</option>
-        <option value={50}>Show 50</option>
-        <option value={100}>Show 100</option>
-        <option value={1000}>Show 1000</option>
-      </select>
+              {/* Pagination Controls */}
+              <div className="pagination-controls">
+                <select
+                  className="filter-select2"
+                  value={rowsPerPage}
+                  onChange={(e) => {
+                    setRowsPerPage(Number(e.target.value));
+                    setCurrentPage(1);
+                  }}
+                >
+                  <option value={5}>Show 5</option>
+                  <option value={10}>Show 10</option>
+                  <option value={20}>Show 20</option>
+                  <option value={50}>Show 50</option>
+                  <option value={100}>Show 100</option>
+                  <option value={1000}>Show 1000</option>
+                </select>
 
-      <div className="pagination-buttons">
-        <button
-          onClick={() => handlePageChange(currentPage - 1)}
-          disabled={currentPage === 1}
-        >
-          &lt; {/* "<" symbol for Previous */}
-        </button>
-        <span>
-          {currentPage} of {totalPages} {/* Display current page and total pages */}
-        </span>
-        <button
-          onClick={() => handlePageChange(currentPage + 1)}
-          disabled={currentPage === totalPages}
-        >
-          &gt; {/* ">" symbol for Next */}
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+                <div className="pagination-buttons">
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    &lt;
+                  </button>
+                  <span>
+                    {currentPage} of {totalPages}
+                  </span>
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    &gt;
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Table */}
           <div className="table-container">
@@ -632,7 +597,7 @@ const Home = () => {
                       <div className="form-group">
                         <label>Category:</label>
                         <select name="category" className="form-input">
-                          {categories.slice(0, 20).map((category, index) => (
+                          {categories.slice(1, 21).map((category, index) => (
                             <option key={index} value={category}>
                               {category}
                             </option>
@@ -651,7 +616,7 @@ const Home = () => {
                         <label>Location:</label>
                         <select name="location" className="form-input">
                           <option value="">Select Location</option>
-                          {locations.map((location, index) => (
+                          {locations.slice(1).map((location, index) => (
                             <option key={index} value={location}>
                               {location}
                             </option>
