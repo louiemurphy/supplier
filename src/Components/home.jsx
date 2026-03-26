@@ -18,7 +18,84 @@ const Home = () => {
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
 
-
+  // Dummy suppliers data
+  const dummySuppliers = [
+    {
+      id: 1,
+      timestamp: "2024-03-15T08:30:00.000Z",
+      email: "solarph@gmail.com",
+      category: "Solar Panels",
+      classification: "Import",
+      companyName: "Solar Philippines Inc.",
+      address: "123 Solar Street, Makati City",
+      location: "Luzon",
+      account: "Whatsapp",
+      contactPerson: "Juan Dela Cruz",
+      contactNumber: "+63 912 345 6789",
+      contactEmail: "juan.delacruz@solarph.com",
+      website: "https://solarphilippines.com"
+    },
+    {
+      id: 2,
+      timestamp: "2024-03-10T14:20:00.000Z",
+      email: "invertertech@gmail.com",
+      category: "Inverters",
+      classification: "Local",
+      companyName: "Inverter Technologies Corp",
+      address: "45 Tech Park, Cebu City",
+      location: "Visayas",
+      account: "Messenger",
+      contactPerson: "Maria Santos",
+      contactNumber: "+63 923 456 7890",
+      contactEmail: "maria.santos@invertertech.com",
+      website: "https://invertertech.com.ph"
+    },
+    {
+      id: 3,
+      timestamp: "2024-03-05T10:15:00.000Z",
+      email: "batterysupply@gmail.com",
+      category: "Batteries",
+      classification: "Import",
+      companyName: "Battery Supply Co.",
+      address: "789 Power Street, Davao City",
+      location: "Mindanao",
+      account: "Viber",
+      contactPerson: "Pedro Reyes",
+      contactNumber: "+63 934 567 8901",
+      contactEmail: "pedro.reyes@batterysupply.com",
+      website: "https://batterysupply.ph"
+    },
+    {
+      id: 4,
+      timestamp: "2024-02-28T09:45:00.000Z",
+      email: "mountingsolutions@gmail.com",
+      category: "Mounting Structures",
+      classification: "Local",
+      companyName: "Mounting Solutions PH",
+      address: "234 Industrial Ave, Bulacan",
+      location: "Luzon",
+      account: "Wechat",
+      contactPerson: "Anna Rodriguez",
+      contactNumber: "+63 945 678 9012",
+      contactEmail: "anna@mountingsolutions.ph",
+      website: "https://mountingsolutions.com.ph"
+    },
+    {
+      id: 5,
+      timestamp: "2024-02-20T13:30:00.000Z",
+      email: "cablesupplier@gmail.com",
+      category: "Solar Cables",
+      classification: "Import",
+      companyName: "Cable Master Enterprises",
+      address: "567 Electrical Road, Pasig City",
+      location: "Luzon",
+      account: "Telegram",
+      contactPerson: "Roberto Gomez",
+      contactNumber: "+63 956 789 0123",
+      contactEmail: "roberto@cablemaster.com",
+      website: "https://cablemaster.com.ph"
+    }
+  ];
 
   // Fetch suppliers from the backend
   useEffect(() => {
@@ -29,9 +106,12 @@ const Home = () => {
     try {
       const response = await fetch("https://back-1-85hu.onrender.com/api/suppliers");
       const data = await response.json();
-      setSuppliersData(data);
+      // Combine dummy data with real data
+      setSuppliersData([...dummySuppliers, ...data]);
     } catch (error) {
       console.error("Error fetching suppliers:", error);
+      // If API fails, just show dummy data
+      setSuppliersData(dummySuppliers);
     }
   };
 
@@ -54,6 +134,8 @@ const Home = () => {
     }
 
     const newSupplier = {
+      id: Date.now(),
+      timestamp: new Date().toISOString(),
       email: formData.get("email") || "N/A",
       category: formData.get("category") || "N/A",
       classification: formData.get("classification") || "N/A",
@@ -74,16 +156,17 @@ const Home = () => {
         body: JSON.stringify(newSupplier),
       });
       const data = await response.json();
-      setSuppliersData([data, ...suppliersData]);
+      setSuppliersData([newSupplier, ...suppliersData]);
       setIsFormVisible(false);
       event.target.reset();
     } catch (error) {
       console.error("Error adding supplier:", error);
+      // If API fails, still add to local state
+      setSuppliersData([newSupplier, ...suppliersData]);
+      setIsFormVisible(false);
+      event.target.reset();
     }
   };
-
-
-   
 
   const filteredData = suppliersData.filter((supplier) => {
     const matchesSearchTerm = Object.values(supplier).some((value) =>
@@ -438,11 +521,6 @@ const Home = () => {
   </div>
 </div>
 
-
-
-
-
-
           {/* Table */}
           <div className="table-container">
             <table className="data-table">
@@ -478,11 +556,15 @@ const Home = () => {
                     : "N/A";
 
                   return (
-                    <tr key={index}>
+                    <tr key={supplier.id || index}>
                       <td>{formattedTimestamp}</td>
                       <td>{supplier.email || "N/A"}</td>
                       <td>{supplier.category || "N/A"}</td>
-                      <td>{supplier.classification || "N/A"}</td>
+                      <td>
+                        <span className={supplier.classification === "Import" ? "import-text" : "local-text"}>
+                          {supplier.classification || "N/A"}
+                        </span>
+                      </td>
                       <td>{supplier.companyName || "N/A"}</td>
                       <td>{supplier.address || "N/A"}</td>
                       <td>{supplier.location || "N/A"}</td>
@@ -491,7 +573,7 @@ const Home = () => {
                       <td>{supplier.contactNumber || "N/A"}</td>
                       <td>{supplier.contactEmail || "N/A"}</td>
                       <td>
-                        {supplier.website ? (
+                        {supplier.website && supplier.website !== "N/A" ? (
                           <a
                             href={supplier.website}
                             target="_blank"
@@ -550,7 +632,7 @@ const Home = () => {
                       <div className="form-group">
                         <label>Category:</label>
                         <select name="category" className="form-input">
-                          {categories.map((category, index) => (
+                          {categories.slice(0, 20).map((category, index) => (
                             <option key={index} value={category}>
                               {category}
                             </option>
@@ -603,7 +685,7 @@ const Home = () => {
                       </div>
                       <div className="form-group">
                         <label>Website:</label>
-                        <input name="website" className="form-input" />
+                        <input name="website" className="form-input" placeholder="https://example.com" />
                       </div>
                     </div>
                   </div>
