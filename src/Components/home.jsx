@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import moment from "moment-timezone";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Users, PlusCircle, Inbox, Globe } from "lucide-react";
 import Sidebar from "./Sidebar";
 import "./home.css";
-import { Users, PlusCircle } from "lucide-react";
 
 const Home = () => {
   const [suppliersData, setSuppliersData] = useState([
@@ -83,7 +82,7 @@ const Home = () => {
       website: "https://cablemaster.com.ph"
     }
   ]);
-  
+
   const [filters, setFilters] = useState({
     product: "All Productions",
     classification: "All classifications",
@@ -98,11 +97,19 @@ const Home = () => {
   const handleCreateClick = () => setIsFormVisible(true);
   const handleFormClose = () => setIsFormVisible(false);
 
+  // FIX: reset to page 1 whenever a filter changes
   const handleFilterChange = (filterType, value) => {
     setFilters((prev) => ({
       ...prev,
       [filterType]: value,
     }));
+    setCurrentPage(1);
+  };
+
+  // FIX: reset to page 1 whenever the search changes
+  const handleSearchChange = (value) => {
+    setSearchTerm(value);
+    setCurrentPage(1);
   };
 
   const handleFormSubmit = (event) => {
@@ -131,6 +138,7 @@ const Home = () => {
 
     setSuppliersData([newSupplier, ...suppliersData]);
     setIsFormVisible(false);
+    setCurrentPage(1);
     event.target.reset();
   };
 
@@ -148,21 +156,34 @@ const Home = () => {
     );
   });
 
-  const startIndex = (currentPage - 1) * rowsPerPage;
+  // FIX: totalPages can never be 0 anymore ("1 of 0" bug + next-button bug)
+  const totalPages = Math.max(1, Math.ceil(filteredData.length / rowsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * rowsPerPage;
   const endIndex = startIndex + rowsPerPage;
   const displayedData = filteredData.slice(startIndex, endIndex);
 
-  const totalPages = Math.ceil(filteredData.length / rowsPerPage);
-
   const handlePageChange = (page) => {
-    setCurrentPage(page);
+    if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
 
   const truncateText = (text, maxLength = 50) => {
     return text && text.length > maxLength ? `${text.substring(0, maxLength)}...` : text;
   };
 
-  // Unique categories, classifications, and locations for filters
+  const formatTimestamp = (timestamp) =>
+    timestamp
+      ? new Date(timestamp).toLocaleString("en-US", {
+          timeZone: "Asia/Manila",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true,
+        })
+      : "N/A";
+
   const categories = [
     "All Productions",
     "Solar Panels",
@@ -256,14 +277,14 @@ const Home = () => {
     "EV charger",
     "ForkLift",
     "Septic Tank",
-    "Wheel Chair", 
+    "Wheel Chair",
     "Vien Finder",
     "Parma Ref",
     "Ice Machine",
     "PreCast Concrete Wall Machine",
     "Knapsack",
     "Agricultural Products",
-    "Mosquito Catcher" ,
+    "Mosquito Catcher",
     "Drone",
     "Feather Flucker",
     "Actuator Valve",
@@ -333,12 +354,8 @@ const Home = () => {
     "Tote Bag"
   ];
 
-  const classifications = [
-    "All classifications",
-    "Import",
-    "Local"
-  ];
-  
+  const classifications = ["All classifications", "Import", "Local"];
+
   const locations = [
     "All Locations",
     "Luzon",
@@ -354,28 +371,27 @@ const Home = () => {
 
   return (
     <div className="supplier-master-list-wrapper1">
-      {/* Sidebar */}
       <Sidebar />
 
-      {/* Main Content */}
       <div className="supplier-content1">
+        {/* Stats */}
         <div className="stats-grid">
           <div className="stat-card">
             <div className="stat-icon total-icon">
-              <Users className="w-8 h-8" />
+              <Users size={28} />
             </div>
             <div className="stat-content">
-              <h3>TOTAL SUPPLIERS</h3>
+              <h3>Total Suppliers</h3>
               <p>{suppliersData.length}</p>
             </div>
           </div>
 
           <div className="stat-card">
             <div className="stat-icon new-icon">
-              <PlusCircle className="w-8 h-8" />
+              <PlusCircle size={28} />
             </div>
             <div className="stat-content">
-              <h3>NEW SUPPLIERS (30 DAYS)</h3>
+              <h3>New Suppliers (30 Days)</h3>
               <p>
                 {
                   suppliersData.filter((supplier) =>
@@ -388,9 +404,9 @@ const Home = () => {
         </div>
 
         <div className="main-content">
+          {/* Header: search + filters */}
           <div className="content-header">
             <div className="search-filters">
-              {/* Search Box */}
               <div className="search-box">
                 <Search className="search-icon" />
                 <input
@@ -398,11 +414,10 @@ const Home = () => {
                   placeholder="Search suppliers..."
                   className="search-input"
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                 />
               </div>
 
-              {/* Filters and Add Supplier Button */}
               <div className="filters-group">
                 <select
                   className="filter-select"
@@ -440,14 +455,12 @@ const Home = () => {
                   ))}
                 </select>
 
-                {/* Add Supplier Button */}
                 <button className="create-button" onClick={handleCreateClick}>
-                  <Plus className="w-5 h-5" />
+                  <Plus size={18} />
                   <span>Add Supplier</span>
                 </button>
               </div>
 
-              {/* Pagination Controls */}
               <div className="pagination-controls">
                 <select
                   className="filter-select2"
@@ -467,17 +480,17 @@ const Home = () => {
 
                 <div className="pagination-buttons">
                   <button
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 1}
+                    onClick={() => handlePageChange(safePage - 1)}
+                    disabled={safePage === 1}
                   >
                     &lt;
                   </button>
                   <span>
-                    {currentPage} of {totalPages}
+                    {safePage} of {totalPages}
                   </span>
                   <button
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages}
+                    onClick={() => handlePageChange(safePage + 1)}
+                    disabled={safePage === totalPages}
                   >
                     &gt;
                   </button>
@@ -486,88 +499,156 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Table */}
+          {/* Desktop / tablet table */}
           <div className="table-container">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Email</th>
-                  <th>Category</th>
-                  <th>Classification</th>
-                  <th>Company Name</th>
-                  <th>Address</th>
-                  <th>Location</th>
-                  <th>Account</th>
-                  <th>Contact Person</th>
-                  <th>Contact Number</th>
-                  <th>Contact Email</th>
-                  <th>Website</th>
-                </tr>
-              </thead>
-              <tbody>
-                {displayedData.map((supplier, index) => {
-                  const formattedTimestamp = supplier.timestamp
-                    ? new Date(supplier.timestamp).toLocaleString("en-US", {
-                        timeZone: "Asia/Manila",
-                        year: "numeric",
-                        month: "2-digit",
-                        day: "2-digit",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        second: "2-digit",
-                        hour12: true,
-                      })
-                    : "N/A";
+            {filteredData.length === 0 ? (
+              <div className="empty-state">
+                <Inbox size={48} />
+                <p>No suppliers match your search. Try changing the filters or add a new supplier.</p>
+              </div>
+            ) : (
+              <>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Email</th>
+                      <th>Category</th>
+                      <th>Classification</th>
+                      <th>Company Name</th>
+                      <th>Address</th>
+                      <th>Location</th>
+                      <th>Account</th>
+                      <th>Contact Person</th>
+                      <th>Contact Number</th>
+                      <th>Contact Email</th>
+                      <th>Website</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {displayedData.map((supplier, index) => (
+                      <tr key={supplier.id || index}>
+                        <td>{formatTimestamp(supplier.timestamp)}</td>
+                        <td>{supplier.email || "N/A"}</td>
+                        <td>{supplier.category || "N/A"}</td>
+                        <td>
+                          <span
+                            className={
+                              supplier.classification === "Import"
+                                ? "import-text"
+                                : "local-text"
+                            }
+                          >
+                            {supplier.classification || "N/A"}
+                          </span>
+                        </td>
+                        <td className="company-cell">{supplier.companyName || "N/A"}</td>
+                        <td>{supplier.address || "N/A"}</td>
+                        <td>{supplier.location || "N/A"}</td>
+                        <td>{supplier.account || "N/A"}</td>
+                        <td>{supplier.contactPerson || "N/A"}</td>
+                        <td>{supplier.contactNumber || "N/A"}</td>
+                        <td>{supplier.contactEmail || "N/A"}</td>
+                        <td>
+                          {supplier.website && supplier.website !== "N/A" ? (
+                            <a
+                              href={supplier.website}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="website-link"
+                            >
+                              Visit Site
+                            </a>
+                          ) : (
+                            "N/A"
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
 
-                  return (
-                    <tr key={supplier.id || index}>
-                      <td>{formattedTimestamp}</td>
-                      <td>{supplier.email || "N/A"}</td>
-                      <td>{supplier.category || "N/A"}</td>
-                      <td>
-                        <span className={supplier.classification === "Import" ? "import-text" : "local-text"}>
+                {/* Mobile card view (shown < 768px via CSS) */}
+                <div className="card-list">
+                  {displayedData.map((supplier, index) => (
+                    <div className="supplier-card" key={supplier.id || index}>
+                      <div className="supplier-card-top">
+                        <div>
+                          <h4>{supplier.companyName || "N/A"}</h4>
+                          <span className="supplier-card-category">
+                            {truncateText(supplier.category, 40) || "N/A"}
+                          </span>
+                        </div>
+                        <span
+                          className={
+                            supplier.classification === "Import"
+                              ? "import-text"
+                              : "local-text"
+                          }
+                        >
                           {supplier.classification || "N/A"}
                         </span>
-                      </td>
-                      <td>{supplier.companyName || "N/A"}</td>
-                      <td>{supplier.address || "N/A"}</td>
-                      <td>{supplier.location || "N/A"}</td>
-                      <td>{supplier.account || "N/A"}</td>
-                      <td>{supplier.contactPerson || "N/A"}</td>
-                      <td>{supplier.contactNumber || "N/A"}</td>
-                      <td>{supplier.contactEmail || "N/A"}</td>
-                      <td>
-                        {supplier.website && supplier.website !== "N/A" ? (
+                      </div>
+
+                      <div className="supplier-card-grid">
+                        <div>
+                          <span className="card-label">Contact</span>
+                          <span className="card-value">{supplier.contactPerson || "N/A"}</span>
+                        </div>
+                        <div>
+                          <span className="card-label">Number</span>
+                          <span className="card-value">{supplier.contactNumber || "N/A"}</span>
+                        </div>
+                        <div>
+                          <span className="card-label">Location</span>
+                          <span className="card-value">{supplier.location || "N/A"}</span>
+                        </div>
+                        <div>
+                          <span className="card-label">Account</span>
+                          <span className="card-value">{supplier.account || "N/A"}</span>
+                        </div>
+                        <div className="card-full">
+                          <span className="card-label">Email</span>
+                          <span className="card-value">{supplier.contactEmail || supplier.email || "N/A"}</span>
+                        </div>
+                        <div className="card-full">
+                          <span className="card-label">Address</span>
+                          <span className="card-value">{supplier.address || "N/A"}</span>
+                        </div>
+                      </div>
+
+                      <div className="supplier-card-footer">
+                        <span className="card-timestamp">{formatTimestamp(supplier.timestamp)}</span>
+                        {supplier.website && supplier.website !== "N/A" && (
                           <a
                             href={supplier.website}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="website-link"
                           >
-                            Visit Site
+                            <Globe size={14} /> Visit Site
                           </a>
-                        ) : (
-                          "N/A"
                         )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
 
-            <div className="records-display">
-              Showing {startIndex + 1} to {Math.min(endIndex, filteredData.length)} of{" "}
-              {filteredData.length} records
-            </div>
+            {filteredData.length > 0 && (
+              <div className="records-display">
+                Showing {startIndex + 1} to {Math.min(endIndex, filteredData.length)} of{" "}
+                {filteredData.length} records
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Modal for Adding New Supplier */}
+        {/* Add Supplier Modal */}
         {isFormVisible && (
-          <div className="modal-backdrop">
-            <div className="modal-container">
+          <div className="modal-backdrop" onClick={handleFormClose}>
+            <div className="modal-container" onClick={(e) => e.stopPropagation()}>
               <div className="modal-content">
                 <div className="modal-header">
                   <h3>Create New Supplier</h3>
@@ -597,9 +678,10 @@ const Home = () => {
                       <div className="form-group">
                         <label>Category:</label>
                         <select name="category" className="form-input">
-                          {categories.slice(1, 21).map((category, index) => (
+                          <option value="">Select Category</option>
+                          {categories.slice(1).map((category, index) => (
                             <option key={index} value={category}>
-                              {category}
+                              {truncateText(category, 60)}
                             </option>
                           ))}
                         </select>
@@ -650,7 +732,11 @@ const Home = () => {
                       </div>
                       <div className="form-group">
                         <label>Website:</label>
-                        <input name="website" className="form-input" placeholder="https://example.com" />
+                        <input
+                          name="website"
+                          className="form-input"
+                          placeholder="https://example.com"
+                        />
                       </div>
                     </div>
                   </div>
@@ -663,7 +749,7 @@ const Home = () => {
                       Cancel
                     </button>
                     <button type="submit" className="button-primary">
-                      Submit
+                      Save Supplier
                     </button>
                   </div>
                 </form>
