@@ -1,14 +1,26 @@
+/* ============================================
+   Sidebar.css
+   Breakpoints ALIGNED with home.css:
+   - >= 1200px : 250px wide
+   - 992-1199px: 220px wide
+   - <  992px  : off-canvas + hamburger + backdrop
+   NOTE: .supplier-content1 rules were REMOVED from
+   this file — they now live only in home.css.
+   ============================================ */
+
 .sidebar-container {
   width: 250px;
   min-height: 100vh;
+  height: 100vh;
   background-color: #193254;
   position: fixed;
   top: 0;
   left: 0;
   color: #ffffff;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease, width 0.3s ease;
   z-index: 1000;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
 }
 
 .sidebar-header {
@@ -39,79 +51,97 @@
   padding: 0.75rem 1.5rem;
   cursor: pointer;
   transition: background-color 0.2s;
+  border-left: 3px solid transparent;
 }
 
 .nav-item:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .nav-item.active {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: rgba(255, 255, 255, 0.12);
+  border-left-color: #6ea8ff;
 }
 
 .nav-icon {
   width: 20px;
   height: 20px;
   margin-right: 0.75rem;
+  flex-shrink: 0;
 }
 
 .nav-item span {
   font-size: 0.9rem;
 }
 
-/* Mobile menu button - Add this if you want a hamburger menu */
+/* Hamburger button — hidden on desktop */
 .menu-toggle {
   display: none;
   position: fixed;
-  top: 1rem;
-  left: 1rem;
-  z-index: 1001;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1010;
   background: #193254;
   color: white;
   border: none;
   padding: 0.5rem;
   border-radius: 0.375rem;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 33, 56, 0.25);
+  align-items: center;
+  justify-content: center;
 }
 
-/* Responsive Sidebar */
-@media (max-width: 1024px) {
+/* Backdrop behind the open sidebar (mobile only) */
+.sidebar-backdrop {
+  display: none;
+}
+
+/* Desktop 992-1199px — narrower sidebar (matches home.css margin 220px) */
+@media (max-width: 1199px) {
   .sidebar-container {
     width: 220px;
   }
 }
 
-@media (max-width: 768px) {
+/* Below 992px — off-canvas sidebar
+   (was 768px before — that mismatch with home.css caused the
+   sidebar to overlap content between 768px and 991px) */
+@media (max-width: 991px) {
   .sidebar-container {
     transform: translateX(-100%);
     width: 280px;
+    max-width: 85vw;
   }
-  
+
   .sidebar-container.open {
     transform: translateX(0);
+    box-shadow: 4px 0 20px rgba(15, 33, 56, 0.3);
   }
-  
+
   .menu-toggle {
+    display: flex;
+  }
+
+  .sidebar-backdrop {
     display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 33, 56, 0.5);
+    z-index: 999;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
   }
 }
 
-/* Update your Home component's main content margin */
-.supplier-content1 {
-  margin-left: 250px;
-  padding: 20px;
-  transition: margin-left 0.3s ease;
-}
-
-@media (max-width: 1024px) {
-  .supplier-content1 {
-    margin-left: 220px;
-  }
-}
-
-@media (max-width: 768px) {
-  .supplier-content1 {
-    margin-left: 0;
-    padding: 1rem;
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-container,
+  .sidebar-backdrop {
+    transition: none;
+    animation: none;
   }
 }
