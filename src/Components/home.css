@@ -258,16 +258,18 @@
 
 .data-table {
     width: 100%;
+    /* Below this width the container scrolls instead of squishing columns */
+    min-width: 720px;
     border-collapse: separate;
     border-spacing: 0;
 }
 
 .data-table th,
 .data-table td {
-    padding: 0.875rem;
+    padding: 0.875rem 0.75rem;
     text-align: left;
     border-bottom: 1px solid var(--border-color);
-    white-space: nowrap;
+    vertical-align: top;
 }
 
 .data-table th {
@@ -277,6 +279,7 @@
     font-size: 0.8125rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
+    white-space: nowrap;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -287,8 +290,49 @@
     color: var(--text-dark);
 }
 
-.company-cell {
+/* Column width hints: Date, Company, Category, Contact, Account, Website */
+.data-table th:nth-child(1) { width: 12%; }
+.data-table th:nth-child(2) { width: 26%; }
+.data-table th:nth-child(3) { width: 18%; }
+.data-table th:nth-child(4) { width: 22%; }
+.data-table th:nth-child(5) { width: 14%; }
+.data-table th:nth-child(6) { width: 8%; }
+
+.cell-date {
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    color: var(--text-light);
+}
+
+/* Stacked cell lines */
+.cell-main {
+    display: block;
     font-weight: 600;
+    color: var(--text-dark);
+}
+
+.cell-text {
+    display: block;
+    color: var(--text-dark);
+}
+
+.cell-sub {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    line-height: 1.4;
+    margin-top: 0.2rem;
+}
+
+/* Only emails/URLs may break mid-word — keeps narrow columns from
+   forcing the table wider, without letter-by-letter breaks elsewhere */
+.cell-email {
+    overflow-wrap: anywhere;
+}
+
+.data-table td .import-text,
+.data-table td .local-text {
+    margin-top: 0.35rem;
 }
 
 .data-table tbody tr:hover {
