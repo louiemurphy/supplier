@@ -511,27 +511,27 @@ const Home = () => {
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Timestamp</th>
-                      <th>Email</th>
+                      <th>Date Added</th>
+                      <th>Company</th>
                       <th>Category</th>
-                      <th>Classification</th>
-                      <th>Company Name</th>
-                      <th>Address</th>
-                      <th>Location</th>
+                      <th>Contact</th>
                       <th>Account</th>
-                      <th>Contact Person</th>
-                      <th>Contact Number</th>
-                      <th>Contact Email</th>
                       <th>Website</th>
                     </tr>
                   </thead>
                   <tbody>
                     {displayedData.map((supplier, index) => (
                       <tr key={supplier.id || index}>
-                        <td>{formatTimestamp(supplier.timestamp)}</td>
-                        <td>{supplier.email || "N/A"}</td>
-                        <td>{supplier.category || "N/A"}</td>
+                        <td className="cell-date">{formatTimestamp(supplier.timestamp)}</td>
                         <td>
+                          <span className="cell-main">{supplier.companyName || "N/A"}</span>
+                          <span className="cell-sub">{supplier.address || "N/A"}</span>
+                          <span className="cell-sub">{supplier.location || "N/A"}</span>
+                        </td>
+                        <td title={supplier.category || ""}>
+                          <span className="cell-text">
+                            {truncateText(supplier.category, 40) || "N/A"}
+                          </span>
                           <span
                             className={
                               supplier.classification === "Import"
@@ -542,13 +542,17 @@ const Home = () => {
                             {supplier.classification || "N/A"}
                           </span>
                         </td>
-                        <td className="company-cell">{supplier.companyName || "N/A"}</td>
-                        <td>{supplier.address || "N/A"}</td>
-                        <td>{supplier.location || "N/A"}</td>
-                        <td>{supplier.account || "N/A"}</td>
-                        <td>{supplier.contactPerson || "N/A"}</td>
-                        <td>{supplier.contactNumber || "N/A"}</td>
-                        <td>{supplier.contactEmail || "N/A"}</td>
+                        <td>
+                          <span className="cell-main">{supplier.contactPerson || "N/A"}</span>
+                          <span className="cell-sub">{supplier.contactNumber || "N/A"}</span>
+                          <span className="cell-sub cell-email">
+                            {supplier.contactEmail || "N/A"}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="cell-text">{supplier.account || "N/A"}</span>
+                          <span className="cell-sub cell-email">{supplier.email || "N/A"}</span>
+                        </td>
                         <td>
                           {supplier.website && supplier.website !== "N/A" ? (
                             <a
